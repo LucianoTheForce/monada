@@ -1,0 +1,17 @@
+# Exclude video files from deployment
+public/videos/
+*.mp4
+*.mov
+*.avi
+*.webm
+
+# Node modules (already ignored by default, but just in case)
+node_modules/
+
+# Local environment files
+.env*.local
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

@@ -1,0 +1,746 @@
+"use client";
+
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import {
+  Environment,
+  OrbitControls,
+  Stage,
+  ContactShadows,
+  Effects,
+  PerspectiveCamera,
+  Float,
+  MeshReflectorMaterial,
+  useTexture,
+  Lightformer,
+} from "@react-three/drei";
+import { useRef, useState, useEffect, Suspense, useMemo } from "react";
+import * as THREE from "three";
+import { useControls, folder, button, Leva } from "leva";
+import { EffectComposer, Bloom, Vignette, SSAO } from "@react-three/postprocessing";
+import { BlendFunction } from "postprocessing";
+import "../styles/leva-custom.css";
+import PresetGallery from "./PresetGallery";
+import { MonadPreset } from "@/data/monadPresets";
+
+// HDR Environment presets
+const HDR_PRESETS = {
+  studio: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_08_1k.hdr",
+  sunset: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/sunset_fairway_1k.hdr",
+  forest: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/forest_slope_1k.hdr",
+  night: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/moonlit_golf_1k.hdr",
+  apartment: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/modern_buildings_2_1k.hdr",
+  warehouse: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/warehouse_with_lights_1k.hdr",
+  beach: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloppenheim_06_1k.hdr",
+  city: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/potsdamer_platz_1k.hdr",
+};
+
+// Advanced Monad Component with physical materials
+function Monad({ config }: { config: any }) {
+  const meshRef = useRef<THREE.Group>(null);
+  const torusRef = useRef<THREE.Mesh>(null);
+  const sphereRef = useRef<THREE.Mesh>(null);
+  
+  // Safely access config properties with defaults
+  const animation = config?.animation || {};
+  const geometry = config?.geometry || {};
+  const transform = config?.transform || {};
+  const material = config?.material || {};
+  
+  // Auto-rotation and animation
+  useFrame((state, delta) => {
+    if (!meshRef.current) return;
+    
+    if (animation.autoRotate) {
+      const rotSpeed = animation.rotationSpeed ?? 0.5;
+      meshRef.current.rotation.x += rotSpeed * delta;
+      meshRef.current.rotation.y += rotSpeed * delta * 1.5;
+      meshRef.current.rotation.z += rotSpeed * delta * 0.5;
+    }
+    
+    // Breathing animation
+    const scale = geometry.scale ?? 1.5;
+    if (animation.breathing) {
+      const breathSpeed = animation.breathingSpeed ?? 1;
+      const breathIntensity = animation.breathingIntensity ?? 0.1;
+      const breathScale = 1 + Math.sin(state.clock.elapsedTime * breathSpeed) * breathIntensity;
+      meshRef.current.scale.setScalar(scale * breathScale);
+    } else {
+      meshRef.current.scale.setScalar(scale);
+    }
+  });
+
+  // Use advanced physical material with safe defaults
+  const materialNode = (
+    <meshPhysicalMaterial
+      color={material.color || "#ffffff"}
+      metalness={material.metalness ?? 1.0}
+      roughness={material.roughness ?? 0.0}
+      reflectivity={material.reflectivity ?? 0.5}
+      clearcoat={material.clearcoat ?? 0}
+      clearcoatRoughness={material.clearcoatRoughness ?? 0}
+      transmission={material.transmission ?? 0}
+      ior={material.ior ?? 1.5}
+      thickness={material.thickness ?? 0}
+      specularIntensity={material.specularIntensity ?? 1}
+      specularColor={material.specularColor || "#ffffff"}
+      iridescence={material.iridescence ?? 0}
+      iridescenceIOR={material.iridescenceIOR ?? 1.3}
+      iridescenceThicknessRange={material.iridescenceThicknessRange || [100, 400]}
+      sheen={material.sheen ?? 0}
+      sheenRoughness={material.sheenRoughness ?? 1}
+      sheenColor={material.sheenColor || "#ffffff"}
+      emissive={material.emissive || "#000000"}
+      emissiveIntensity={material.emissiveIntensity ?? 0}
+      envMapIntensity={material.envMapIntensity ?? 1}
+    />
+  );
+
+  return (
+    <group ref={meshRef} position={[
+      transform.positionX ?? 0,
+      transform.positionY ?? 0,
+      transform.positionZ ?? 0
+    ]}>
+      {/* Main Torus Knot */}
+      <mesh castShadow receiveShadow>
+        <torusKnotGeometry args={[
+          geometry.radius ?? 1,
+          geometry.tube ?? 0.3,
+          geometry.radialSegments ?? 128,
+          geometry.tubularSegments ?? 16,
+          geometry.p ?? 2,
+          geometry.q ?? 3
+        ]} />
+        {materialNode}
+      </mesh>
+    </group>
+  );
+}
+
+// Custom Lights Component
+function CustomLights({ config }: { config: any }) {
+  const lighting = config?.lighting || {};
+  
+  return (
+    <>
+      {/* Ambient Light */}
+      <ambientLight
+        intensity={lighting.ambientIntensity ?? 0.3}
+        color={lighting.ambientColor || "#ffffff"}
+      />
+      
+      {/* Key Light */}
+      {(lighting.keyLightEnabled ?? true) && (
+        <directionalLight
+          position={[
+            lighting.keyLightX ?? 5,
+            lighting.keyLightY ?? 5,
+            lighting.keyLightZ ?? 5
+          ]}
+          intensity={lighting.keyLightIntensity ?? 1}
+          color={lighting.keyLightColor || "#ffffff"}
+          castShadow
+          shadow-mapSize-width={2048}
+          shadow-mapSize-height={2048}
+        />
+      )}
+      
+      {/* Fill Light */}
+      {(lighting.fillLightEnabled ?? true) && (
+        <pointLight
+          position={[
+            lighting.fillLightX ?? -5,
+            lighting.fillLightY ?? 0,
+            lighting.fillLightZ ?? 5
+          ]}
+          intensity={lighting.fillLightIntensity ?? 0.5}
+          color={lighting.fillLightColor || "#4169e1"}
+        />
+      )}
+      
+      {/* Rim Light */}
+      {(lighting.rimLightEnabled ?? false) && (
+        <pointLight
+          position={[
+            lighting.rimLightX ?? 0,
+            lighting.rimLightY ?? 0,
+            lighting.rimLightZ ?? -5
+          ]}
+          intensity={lighting.rimLightIntensity ?? 0.5}
+          color={lighting.rimLightColor || "#ffd700"}
+        />
+      )}
+    </>
+  );
+}
+
+// Ground/Floor Component
+function Ground({ config }: { config: any }) {
+  const stage = config?.stage || {};
+  
+  if (!(stage.showGround ?? false)) return null;
+
+  const groundBlur = stage.groundBlur ?? 300;
+
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, 0]} receiveShadow>
+      <planeGeometry args={[50, 50]} />
+      <MeshReflectorMaterial
+        blur={[groundBlur, groundBlur]}
+        resolution={2048}
+        mixBlur={stage.groundMixBlur ?? 1}
+        mixStrength={stage.groundMixStrength ?? 80}
+        roughness={stage.groundRoughness ?? 0.8}
+        depthScale={stage.groundDepthScale ?? 1.2}
+        minDepthThreshold={0.4}
+        maxDepthThreshold={1.4}
+        color={stage.groundColor || "#191919"}
+        metalness={stage.groundMetalness ?? 0}
+        mirror={0}
+      />
+    </mesh>
+  );
+}
+
+export function ConfigurableMonad() {
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [showGallery, setShowGallery] = useState(true);
+
+  // Check for stored preset but don't auto-apply on load to ensure proper monad shape
+  useEffect(() => {
+    // Clear any stored preset to ensure we start with default monad shape
+    localStorage.removeItem('currentPreset');
+  }, []);
+
+  // All controls organized to match preset structure
+  const config = useControls({
+    "🎨 Material": folder({
+      color: "#ffffff",
+      metalness: { value: 1.0, min: 0, max: 1, step: 0.01 },
+      roughness: { value: 0.0, min: 0, max: 1, step: 0.01 },
+      reflectivity: { value: 0.5, min: 0, max: 1, step: 0.01 },
+      clearcoat: { value: 0, min: 0, max: 1, step: 0.01 },
+      clearcoatRoughness: { value: 0, min: 0, max: 1, step: 0.01 },
+      transmission: { value: 0, min: 0, max: 1, step: 0.01 },
+      ior: { value: 1.5, min: 1, max: 2.333, step: 0.001 },
+      thickness: { value: 0, min: 0, max: 5, step: 0.01 },
+      specularIntensity: { value: 1, min: 0, max: 1, step: 0.01 },
+      specularColor: "#ffffff",
+      iridescence: { value: 0, min: 0, max: 1, step: 0.01 },
+      iridescenceIOR: { value: 1.3, min: 1, max: 2.333, step: 0.001 },
+      iridescenceThicknessRange: { value: [100, 400], min: 0, max: 1000, step: 1 },
+      sheen: { value: 0, min: 0, max: 1, step: 0.01 },
+      sheenRoughness: { value: 1, min: 0, max: 1, step: 0.01 },
+      sheenColor: "#ffffff",
+      emissive: "#000000",
+      emissiveIntensity: { value: 0, min: 0, max: 1, step: 0.01 },
+      envMapIntensity: { value: 1, min: 0, max: 5, step: 0.01 },
+    }),
+
+    "📐 Geometry": folder({
+      scale: { value: 1.5, min: 0.1, max: 5, step: 0.1 },
+      radius: { value: 1, min: 0.1, max: 3, step: 0.01 },
+      tube: { value: 0.3, min: 0.01, max: 1, step: 0.01 },
+      radialSegments: { value: 128, min: 3, max: 256, step: 1 },
+      tubularSegments: { value: 16, min: 3, max: 64, step: 1 },
+      p: { value: 2, min: 1, max: 10, step: 1 },
+      q: { value: 3, min: 1, max: 10, step: 1 },
+    }),
+
+    "📍 Transform": folder({
+      positionX: { value: 0, min: -5, max: 5, step: 0.1 },
+      positionY: { value: 0, min: -5, max: 5, step: 0.1 },
+      positionZ: { value: 0, min: -5, max: 5, step: 0.1 },
+    }),
+
+    "🎭 Animation": folder({
+      autoRotate: true,
+      rotationSpeed: { value: 0.5, min: 0, max: 2, step: 0.01 },
+      breathing: false,
+      breathingSpeed: { value: 1, min: 0.1, max: 5, step: 0.1 },
+      breathingIntensity: { value: 0.1, min: 0, max: 0.5, step: 0.01 },
+    }),
+
+    "🌍 Environment": folder({
+      preset: {
+        value: "studio",
+        options: Object.keys(HDR_PRESETS),
+      },
+      background: false,
+      backgroundBlur: { value: 0.5, min: 0, max: 1, step: 0.01 },
+    }),
+
+    "💡 Lighting": folder({
+      // Ambient
+      ambientIntensity: { value: 0.3, min: 0, max: 2, step: 0.01 },
+      ambientColor: "#ffffff",
+      
+      // Key Light
+      keyLightEnabled: true,
+      keyLightIntensity: { value: 1, min: 0, max: 5, step: 0.01 },
+      keyLightColor: "#ffffff",
+      keyLightX: { value: 5, min: -10, max: 10, step: 0.1 },
+      keyLightY: { value: 5, min: -10, max: 10, step: 0.1 },
+      keyLightZ: { value: 5, min: -10, max: 10, step: 0.1 },
+      
+      // Fill Light
+      fillLightEnabled: true,
+      fillLightIntensity: { value: 0.5, min: 0, max: 5, step: 0.01 },
+      fillLightColor: "#4169e1",
+      fillLightX: { value: -5, min: -10, max: 10, step: 0.1 },
+      fillLightY: { value: 0, min: -10, max: 10, step: 0.1 },
+      fillLightZ: { value: 5, min: -10, max: 10, step: 0.1 },
+      
+      // Rim Light
+      rimLightEnabled: false,
+      rimLightIntensity: { value: 0.5, min: 0, max: 5, step: 0.01 },
+      rimLightColor: "#ffd700",
+      rimLightX: { value: 0, min: -10, max: 10, step: 0.1 },
+      rimLightY: { value: 0, min: -10, max: 10, step: 0.1 },
+      rimLightZ: { value: -5, min: -10, max: 10, step: 0.1 },
+    }),
+
+    "🌊 Stage": folder({
+      showGround: false,
+      groundColor: "#191919",
+      groundRoughness: { value: 0.8, min: 0, max: 1, step: 0.01 },
+      groundMetalness: { value: 0, min: 0, max: 1, step: 0.01 },
+      groundBlur: { value: 300, min: 0, max: 1000, step: 10 },
+      groundMixBlur: { value: 1, min: 0, max: 1, step: 0.01 },
+      groundMixStrength: { value: 80, min: 0, max: 100, step: 1 },
+      groundDepthScale: { value: 1.2, min: 0, max: 5, step: 0.1 },
+      showShadows: true,
+    }),
+
+    "📸 Camera": folder({
+      fov: { value: 50, min: 20, max: 80, step: 1 },
+      cameraX: { value: 3, min: -10, max: 10, step: 0.1 },
+      cameraY: { value: 2, min: -10, max: 10, step: 0.1 },
+      cameraZ: { value: 5, min: 2, max: 15, step: 0.1 },
+      autoRotateCamera: false,
+      autoRotateCameraSpeed: { value: 1, min: 0.1, max: 5, step: 0.1 },
+    }),
+
+    "🎯 Actions": folder({
+      toggleGallery: button(() => {
+        setShowGallery(!showGallery);
+      }),
+      resetView: button(() => {
+        window.location.reload();
+      }),
+      exportConfig: button(() => {
+        // Create structured config for export
+        const exportData = {
+          material: {
+            color: config.color,
+            metalness: config.metalness,
+            roughness: config.roughness,
+            reflectivity: config.reflectivity,
+            clearcoat: config.clearcoat,
+            clearcoatRoughness: config.clearcoatRoughness,
+            transmission: config.transmission,
+            ior: config.ior,
+            thickness: config.thickness,
+            specularIntensity: config.specularIntensity,
+            specularColor: config.specularColor,
+            iridescence: config.iridescence,
+            iridescenceIOR: config.iridescenceIOR,
+            iridescenceThicknessRange: config.iridescenceThicknessRange,
+            sheen: config.sheen,
+            sheenRoughness: config.sheenRoughness,
+            sheenColor: config.sheenColor,
+            emissive: config.emissive,
+            emissiveIntensity: config.emissiveIntensity,
+            envMapIntensity: config.envMapIntensity,
+          },
+          geometry: {
+            scale: config.scale,
+            radius: config.radius,
+            tube: config.tube,
+            radialSegments: config.radialSegments,
+            tubularSegments: config.tubularSegments,
+            p: config.p,
+            q: config.q,
+          },
+          transform: {
+            positionX: config.positionX,
+            positionY: config.positionY,
+            positionZ: config.positionZ,
+          },
+          animation: {
+            autoRotate: config.autoRotate,
+            rotationSpeed: config.rotationSpeed,
+            breathing: config.breathing,
+            breathingSpeed: config.breathingSpeed,
+            breathingIntensity: config.breathingIntensity,
+          },
+          environment: {
+            preset: config.preset,
+            background: config.background,
+            backgroundBlur: config.backgroundBlur,
+          },
+          lighting: {
+            ambientIntensity: config.ambientIntensity,
+            ambientColor: config.ambientColor,
+            keyLightEnabled: config.keyLightEnabled,
+            keyLightIntensity: config.keyLightIntensity,
+            keyLightColor: config.keyLightColor,
+            keyLightX: config.keyLightX,
+            keyLightY: config.keyLightY,
+            keyLightZ: config.keyLightZ,
+            fillLightEnabled: config.fillLightEnabled,
+            fillLightIntensity: config.fillLightIntensity,
+            fillLightColor: config.fillLightColor,
+            fillLightX: config.fillLightX,
+            fillLightY: config.fillLightY,
+            fillLightZ: config.fillLightZ,
+            rimLightEnabled: config.rimLightEnabled,
+            rimLightIntensity: config.rimLightIntensity,
+            rimLightColor: config.rimLightColor,
+            rimLightX: config.rimLightX,
+            rimLightY: config.rimLightY,
+            rimLightZ: config.rimLightZ,
+          },
+          stage: {
+            showGround: config.showGround,
+            groundColor: config.groundColor,
+            groundRoughness: config.groundRoughness,
+            groundMetalness: config.groundMetalness,
+            groundBlur: config.groundBlur,
+            groundMixBlur: config.groundMixBlur,
+            groundMixStrength: config.groundMixStrength,
+            groundDepthScale: config.groundDepthScale,
+            showShadows: config.showShadows,
+          },
+          camera: {
+            fov: config.fov,
+            cameraX: config.cameraX,
+            cameraY: config.cameraY,
+            cameraZ: config.cameraZ,
+            autoRotateCamera: config.autoRotateCamera,
+            autoRotateCameraSpeed: config.autoRotateCameraSpeed,
+          },
+        };
+
+        const configString = JSON.stringify(exportData, null, 2);
+        const blob = new Blob([configString], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `monad-config-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }),
+      takeScreenshot: button(() => {
+        const canvas = document.querySelector('canvas');
+        if (canvas) {
+          canvas.toBlob((blob) => {
+            if (blob) {
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `monad-${Date.now()}.png`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }
+          });
+        }
+      }),
+    }),
+  });
+
+  // Function to apply preset
+  const applyPreset = (preset: MonadPreset) => {
+    // Since leva doesn't have a set function, we need to reload with new preset
+    // Store preset in localStorage and reload
+    localStorage.setItem('currentPreset', JSON.stringify(preset.config));
+    // Add a flag to indicate intentional preset loading
+    localStorage.setItem('presetIntentionallyLoaded', 'true');
+    window.location.reload();
+  };
+
+  // Structure config for PresetGallery with default values
+  const structuredConfig = {
+    material: {
+      color: config.color || "#ffffff",
+      metalness: config.metalness ?? 1.0,
+      roughness: config.roughness ?? 0.0,
+      reflectivity: config.reflectivity ?? 0.5,
+      clearcoat: config.clearcoat ?? 0,
+      clearcoatRoughness: config.clearcoatRoughness ?? 0,
+      transmission: config.transmission ?? 0,
+      ior: config.ior ?? 1.5,
+      thickness: config.thickness ?? 0,
+      specularIntensity: config.specularIntensity ?? 1,
+      specularColor: config.specularColor || "#ffffff",
+      iridescence: config.iridescence ?? 0,
+      iridescenceIOR: config.iridescenceIOR ?? 1.3,
+      iridescenceThicknessRange: config.iridescenceThicknessRange || [100, 400],
+      sheen: config.sheen ?? 0,
+      sheenRoughness: config.sheenRoughness ?? 1,
+      sheenColor: config.sheenColor || "#ffffff",
+      emissive: config.emissive || "#000000",
+      emissiveIntensity: config.emissiveIntensity ?? 0,
+      envMapIntensity: config.envMapIntensity ?? 1,
+    },
+    geometry: {
+      scale: config.scale ?? 1.5,
+      radius: config.radius ?? 1,
+      tube: config.tube ?? 0.3,
+      radialSegments: config.radialSegments ?? 128,
+      tubularSegments: config.tubularSegments ?? 16,
+      p: config.p ?? 2,
+      q: config.q ?? 3,
+    },
+    transform: {
+      positionX: config.positionX ?? 0,
+      positionY: config.positionY ?? 0,
+      positionZ: config.positionZ ?? 0,
+    },
+    animation: {
+      autoRotate: config.autoRotate ?? true,
+      rotationSpeed: config.rotationSpeed ?? 0.5,
+      breathing: config.breathing ?? false,
+      breathingSpeed: config.breathingSpeed ?? 1,
+      breathingIntensity: config.breathingIntensity ?? 0.1,
+    },
+    environment: {
+      preset: config.preset || "studio",
+      background: config.background ?? false,
+      backgroundBlur: config.backgroundBlur ?? 0.5,
+    },
+    lighting: {
+      ambientIntensity: config.ambientIntensity ?? 0.3,
+      ambientColor: config.ambientColor || "#ffffff",
+      keyLightEnabled: config.keyLightEnabled ?? true,
+      keyLightIntensity: config.keyLightIntensity ?? 1,
+      keyLightColor: config.keyLightColor || "#ffffff",
+      keyLightX: config.keyLightX ?? 5,
+      keyLightY: config.keyLightY ?? 5,
+      keyLightZ: config.keyLightZ ?? 5,
+      fillLightEnabled: config.fillLightEnabled ?? true,
+      fillLightIntensity: config.fillLightIntensity ?? 0.5,
+      fillLightColor: config.fillLightColor || "#4169e1",
+      fillLightX: config.fillLightX ?? -5,
+      fillLightY: config.fillLightY ?? 0,
+      fillLightZ: config.fillLightZ ?? 5,
+      rimLightEnabled: config.rimLightEnabled ?? false,
+      rimLightIntensity: config.rimLightIntensity ?? 0.5,
+      rimLightColor: config.rimLightColor || "#ffd700",
+      rimLightX: config.rimLightX ?? 0,
+      rimLightY: config.rimLightY ?? 0,
+      rimLightZ: config.rimLightZ ?? -5,
+    },
+    stage: {
+      showGround: config.showGround ?? false,
+      groundColor: config.groundColor || "#191919",
+      groundRoughness: config.groundRoughness ?? 0.8,
+      groundMetalness: config.groundMetalness ?? 0,
+      groundBlur: config.groundBlur ?? 300,
+      groundMixBlur: config.groundMixBlur ?? 1,
+      groundMixStrength: config.groundMixStrength ?? 80,
+      groundDepthScale: config.groundDepthScale ?? 1.2,
+      showShadows: config.showShadows ?? true,
+    },
+    camera: {
+      fov: config.fov ?? 50,
+      cameraX: config.cameraX ?? 3,
+      cameraY: config.cameraY ?? 2,
+      cameraZ: config.cameraZ ?? 5,
+      autoRotateCamera: config.autoRotateCamera ?? false,
+      autoRotateCameraSpeed: config.autoRotateCameraSpeed ?? 1,
+    },
+  };
+
+  useEffect(() => {
+    setIsLoaded(true);
+  }, []);
+
+  return (
+    <div className="w-full h-full relative bg-gradient-to-br from-gray-900 via-purple-900 to-black">
+      {/* Preset Gallery */}
+      {showGallery && (
+        <PresetGallery
+          onSelectPreset={applyPreset}
+          currentConfig={structuredConfig}
+          onSavePreset={(name, category) => {
+            console.log("Saving preset:", name, category);
+          }}
+        />
+      )}
+
+      {/* Leva Controls Panel */}
+      <Leva
+        collapsed={false}
+        oneLineLabels={false}
+        hideCopyButton={false}
+        theme={{
+          sizes: {
+            rootWidth: "380px",
+            controlWidth: "160px",
+            numberInputMinWidth: "60px",
+            scrubberWidth: "8px",
+            scrubberHeight: "20px",
+            folderTitleHeight: "24px",
+            checkboxSize: "18px",
+            rowHeight: "28px",
+            colorPickerHeight: "100px",
+            colorPickerWidth: "160px",
+            imagePreviewHeight: "120px",
+            imagePreviewWidth: "120px",
+            monitorHeight: "60px",
+            titleBarHeight: "32px",
+          },
+          space: {
+            sm: "8px",
+            md: "12px",
+            rowGap: "10px",
+          },
+          fontSizes: {
+            root: "13px",
+            toolTip: "11px",
+          },
+          colors: {
+            elevation1: "rgba(20, 10, 40, 0.95)",
+            elevation2: "rgba(30, 15, 50, 0.98)",
+            elevation3: "rgba(40, 20, 60, 1)",
+            accent1: "#9333ea",
+            accent2: "#a855f7",
+            accent3: "#c084fc",
+            highlight1: "rgba(147, 51, 234, 0.4)",
+            highlight2: "rgba(168, 85, 247, 0.5)",
+            highlight3: "rgba(192, 132, 252, 0.6)",
+            vivid1: "#ff00ff",
+            folderWidgetColor: "#a855f7",
+            folderTextColor: "#e9d5ff",
+            toolTipBackground: "rgba(20, 10, 40, 0.98)",
+            toolTipText: "#e9d5ff",
+          },
+          radii: {
+            xs: "3px",
+            sm: "6px",
+            lg: "10px",
+          },
+          fonts: {
+            mono: "'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace",
+            sans: "'Inter', system-ui, sans-serif",
+          },
+        }}
+      />
+
+      {/* Floating Header */}
+      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 text-center pointer-events-none">
+        <h1 className="text-2xl font-thin text-white/80 tracking-[0.4em] uppercase">
+          Monad <span className="font-bold">Configurator</span>
+        </h1>
+        <div className="mt-1 h-[1px] w-32 mx-auto bg-gradient-to-r from-transparent via-purple-500 to-transparent"></div>
+      </div>
+
+      {/* Control Hints */}
+      <div className="absolute bottom-4 right-4 z-10 text-right pointer-events-none">
+        <div className="bg-gradient-to-br from-purple-950/90 to-black/80 backdrop-blur-xl rounded-2xl px-6 py-4 space-y-2 border border-purple-400/30 shadow-2xl">
+          <h3 className="text-sm font-bold text-purple-300 mb-2">Controls</h3>
+          <p className="text-xs text-purple-200 flex items-center justify-end gap-2">
+            <span>Zoom</span>
+            <span className="bg-purple-800/50 px-2 py-1 rounded">Scroll</span>
+          </p>
+          <p className="text-xs text-purple-200 flex items-center justify-end gap-2">
+            <span>Rotate</span>
+            <span className="bg-purple-800/50 px-2 py-1 rounded">Left Drag</span>
+          </p>
+          <p className="text-xs text-purple-200 flex items-center justify-end gap-2">
+            <span>Pan</span>
+            <span className="bg-purple-800/50 px-2 py-1 rounded">Right Drag</span>
+          </p>
+        </div>
+      </div>
+
+      {/* Canvas */}
+      <Canvas
+        className="!absolute !inset-0"
+        dpr={[1, 2]}
+        gl={{
+          antialias: true,
+          alpha: false,
+          powerPreference: "high-performance",
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.2,
+        }}
+        shadows
+        onCreated={({ gl }) => {
+          gl.shadowMap.enabled = true;
+          gl.shadowMap.type = THREE.PCFSoftShadowMap;
+        }}
+      >
+        <Suspense fallback={null}>
+          {/* Camera */}
+          <PerspectiveCamera
+            makeDefault
+            position={[structuredConfig.camera.cameraX, structuredConfig.camera.cameraY, structuredConfig.camera.cameraZ]}
+            fov={structuredConfig.camera.fov}
+          />
+          
+          {/* Orbit Controls */}
+          <OrbitControls
+            enablePan={true}
+            enableZoom={true}
+            enableRotate={true}
+            autoRotate={structuredConfig.camera.autoRotateCamera}
+            autoRotateSpeed={structuredConfig.camera.autoRotateCameraSpeed}
+            minDistance={2}
+            maxDistance={12}
+            maxPolarAngle={Math.PI * 0.85}
+            enableDamping={true}
+            dampingFactor={0.05}
+            target={[0, 0, 0]}
+            makeDefault
+          />
+          
+          {/* Environment */}
+          <Environment
+            files={HDR_PRESETS[structuredConfig.environment.preset as keyof typeof HDR_PRESETS]}
+            background={structuredConfig.environment.background}
+            backgroundBlurriness={structuredConfig.environment.backgroundBlur}
+          />
+          
+          {/* Lights */}
+          <CustomLights config={structuredConfig} />
+          
+          {/* Ground */}
+          <Ground config={structuredConfig} />
+          
+          {/* Main Monad */}
+          <Float
+            speed={2}
+            rotationIntensity={0}
+            floatIntensity={0.5}
+            floatingRange={[-0.1, 0.1]}
+          >
+            <Monad config={structuredConfig} />
+          </Float>
+          
+          {/* Shadows */}
+          {structuredConfig.stage.showShadows && (
+            <ContactShadows
+              position={[0, -2, 0]}
+              opacity={0.5}
+              scale={10}
+              blur={2.5}
+              far={10}
+            />
+          )}
+        </Suspense>
+      </Canvas>
+
+      {/* Loading indicator */}
+      {!isLoaded && (
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-900 via-purple-900 to-black">
+          <div className="flex flex-col items-center space-y-4">
+            <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+            <div className="text-purple-300 text-xl font-light tracking-wider">Loading Configurator...</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
