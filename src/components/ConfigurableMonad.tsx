@@ -329,6 +329,11 @@ export function ConfigurableMonad() {
         window.location.reload();
       }),
       exportConfig: button(() => {
+        // Only export if config exists
+        if (!config) {
+          console.warn("Config not ready yet");
+          return;
+        }
         // Create structured config for export
         const exportData = {
           material: {
@@ -460,7 +465,8 @@ export function ConfigurableMonad() {
   };
 
   // Structure config for PresetGallery with default values
-  const structuredConfig = {
+  // Check if config exists and provide complete defaults if not
+  const structuredConfig = config ? {
     material: {
       color: config.color || "#ffffff",
       metalness: config.metalness ?? 1.0,
@@ -550,11 +556,117 @@ export function ConfigurableMonad() {
       autoRotateCamera: config.autoRotateCamera ?? false,
       autoRotateCameraSpeed: config.autoRotateCameraSpeed ?? 1,
     },
+  } : {
+    // Complete default config when config is undefined
+    material: {
+      color: "#ffffff",
+      metalness: 1.0,
+      roughness: 0.0,
+      reflectivity: 0.5,
+      clearcoat: 0,
+      clearcoatRoughness: 0,
+      transmission: 0,
+      ior: 1.5,
+      thickness: 0,
+      specularIntensity: 1,
+      specularColor: "#ffffff",
+      iridescence: 0,
+      iridescenceIOR: 1.3,
+      iridescenceThicknessRange: [100, 400],
+      sheen: 0,
+      sheenRoughness: 1,
+      sheenColor: "#ffffff",
+      emissive: "#000000",
+      emissiveIntensity: 0,
+      envMapIntensity: 1,
+    },
+    geometry: {
+      scale: 1.5,
+      radius: 1,
+      tube: 0.3,
+      radialSegments: 128,
+      tubularSegments: 16,
+      p: 2,
+      q: 3,
+    },
+    transform: {
+      positionX: 0,
+      positionY: 0,
+      positionZ: 0,
+    },
+    animation: {
+      autoRotate: true,
+      rotationSpeed: 0.5,
+      breathing: false,
+      breathingSpeed: 1,
+      breathingIntensity: 0.1,
+    },
+    environment: {
+      preset: "studio",
+      background: false,
+      backgroundBlur: 0.5,
+    },
+    lighting: {
+      ambientIntensity: 0.3,
+      ambientColor: "#ffffff",
+      keyLightEnabled: true,
+      keyLightIntensity: 1,
+      keyLightColor: "#ffffff",
+      keyLightX: 5,
+      keyLightY: 5,
+      keyLightZ: 5,
+      fillLightEnabled: true,
+      fillLightIntensity: 0.5,
+      fillLightColor: "#4169e1",
+      fillLightX: -5,
+      fillLightY: 0,
+      fillLightZ: 5,
+      rimLightEnabled: false,
+      rimLightIntensity: 0.5,
+      rimLightColor: "#ffd700",
+      rimLightX: 0,
+      rimLightY: 0,
+      rimLightZ: -5,
+    },
+    stage: {
+      showGround: false,
+      groundColor: "#191919",
+      groundRoughness: 0.8,
+      groundMetalness: 0,
+      groundBlur: 300,
+      groundMixBlur: 1,
+      groundMixStrength: 80,
+      groundDepthScale: 1.2,
+      showShadows: true,
+    },
+    camera: {
+      fov: 50,
+      cameraX: 3,
+      cameraY: 2,
+      cameraZ: 5,
+      autoRotateCamera: false,
+      autoRotateCameraSpeed: 1,
+    },
   };
 
   useEffect(() => {
-    setIsLoaded(true);
-  }, []);
+    // Only set loaded when config is ready
+    if (config && config.color !== undefined) {
+      setIsLoaded(true);
+    }
+  }, [config]);
+
+  // Don't render anything until config is ready
+  if (!config || config.color === undefined) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-900 via-purple-900 to-black">
+        <div className="flex flex-col items-center space-y-4">
+          <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+          <div className="text-purple-300 text-xl font-light tracking-wider">Initializing Configurator...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full h-full relative bg-gradient-to-br from-gray-900 via-purple-900 to-black">
@@ -732,15 +844,6 @@ export function ConfigurableMonad() {
         </Suspense>
       </Canvas>
 
-      {/* Loading indicator */}
-      {!isLoaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-900 via-purple-900 to-black">
-          <div className="flex flex-col items-center space-y-4">
-            <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
-            <div className="text-purple-300 text-xl font-light tracking-wider">Loading Configurator...</div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
