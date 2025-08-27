@@ -9,7 +9,6 @@ import {
   Effects,
   PerspectiveCamera,
   Float,
-  MeshReflectorMaterial,
   useTexture,
   Lightformer,
 } from "@react-three/drei";
@@ -180,23 +179,14 @@ function Ground({ config }: { config: any }) {
   
   if (!(stage.showGround ?? false)) return null;
 
-  const groundBlur = stage.groundBlur ?? 300;
-
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, 0]} receiveShadow>
       <planeGeometry args={[50, 50]} />
-      <MeshReflectorMaterial
-        blur={[groundBlur, groundBlur]}
-        resolution={2048}
-        mixBlur={stage.groundMixBlur ?? 1}
-        mixStrength={stage.groundMixStrength ?? 80}
-        roughness={stage.groundRoughness ?? 0.8}
-        depthScale={stage.groundDepthScale ?? 1.2}
-        minDepthThreshold={0.4}
-        maxDepthThreshold={1.4}
+      {/* Simplified ground material to avoid shader compilation issues */}
+      <meshStandardMaterial
         color={stage.groundColor || "#191919"}
+        roughness={stage.groundRoughness ?? 0.8}
         metalness={stage.groundMetalness ?? 0}
-        mirror={0}
       />
     </mesh>
   );
@@ -808,12 +798,16 @@ export function ConfigurableMonad() {
             makeDefault
           />
           
-          {/* Environment */}
-          <Environment
+          {/* Environment - Temporarily disabled due to shader compilation issues */}
+          {/* <Environment
             files={HDR_PRESETS[structuredConfig.environment.preset as keyof typeof HDR_PRESETS]}
             background={structuredConfig.environment.background}
             backgroundBlurriness={structuredConfig.environment.backgroundBlur}
-          />
+          /> */}
+          
+          {/* Fallback environment lighting */}
+          <ambientLight intensity={0.4} />
+          <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={0.5} />
           
           {/* Lights */}
           <CustomLights config={structuredConfig} />

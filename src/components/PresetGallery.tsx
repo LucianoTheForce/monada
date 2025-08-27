@@ -9,29 +9,32 @@ import { Trash2, Save, Upload, Download, Check, X, Loader2 } from 'lucide-react'
 
 // Simplified Monad for thumbnails
 function ThumbnailMonad({ preset }: { preset: MonadPreset }) {
+  // Defensive checks for preset config
+  const material = preset?.config?.material || {};
+  
   return (
     <mesh>
       <torusKnotGeometry args={[1, 0.3, 128, 16]} />
       <meshPhysicalMaterial
-        color={preset.config.material.color}
-        metalness={preset.config.material.metalness}
-        roughness={preset.config.material.roughness}
-        reflectivity={preset.config.material.reflectivity}
-        clearcoat={preset.config.material.clearcoat}
-        clearcoatRoughness={preset.config.material.clearcoatRoughness}
-        transmission={preset.config.material.transmission}
-        ior={preset.config.material.ior}
-        thickness={preset.config.material.thickness}
-        specularIntensity={preset.config.material.specularIntensity}
-        specularColor={preset.config.material.specularColor}
-        iridescence={preset.config.material.iridescence}
-        iridescenceIOR={preset.config.material.iridescenceIOR}
-        iridescenceThicknessRange={preset.config.material.iridescenceThicknessRange}
-        sheen={preset.config.material.sheen}
-        sheenRoughness={preset.config.material.sheenRoughness}
-        sheenColor={preset.config.material.sheenColor}
-        emissive={preset.config.material.emissive}
-        emissiveIntensity={preset.config.material.emissiveIntensity}
+        color={material.color ?? '#8b5cf6'}
+        metalness={material.metalness ?? 0.9}
+        roughness={material.roughness ?? 0.1}
+        reflectivity={material.reflectivity ?? 1}
+        clearcoat={material.clearcoat ?? 1}
+        clearcoatRoughness={material.clearcoatRoughness ?? 0.1}
+        transmission={material.transmission ?? 0}
+        ior={material.ior ?? 1.5}
+        thickness={material.thickness ?? 1}
+        specularIntensity={material.specularIntensity ?? 1}
+        specularColor={material.specularColor ?? '#ffffff'}
+        iridescence={material.iridescence ?? 0.8}
+        iridescenceIOR={material.iridescenceIOR ?? 1.3}
+        iridescenceThicknessRange={material.iridescenceThicknessRange ?? [100, 400]}
+        sheen={material.sheen ?? 0}
+        sheenRoughness={material.sheenRoughness ?? 0.5}
+        sheenColor={material.sheenColor ?? '#ffffff'}
+        emissive={material.emissive ?? '#000000'}
+        emissiveIntensity={material.emissiveIntensity ?? 0}
       />
     </mesh>
   );
@@ -58,7 +61,9 @@ function PresetThumbnail({ preset, onClick, isSelected }: {
 
   const generateThumbnail = async () => {
     // For now, use a placeholder gradient based on the preset colors
-    const gradient = `linear-gradient(135deg, ${preset.config.material.color}, ${preset.config.material.emissive})`;
+    const color = preset?.config?.material?.color || '#8b5cf6';
+    const emissive = preset?.config?.material?.emissive || '#000000';
+    const gradient = `linear-gradient(135deg, ${color}, ${emissive})`;
     setThumbnail(gradient);
   };
 
@@ -81,8 +86,8 @@ function PresetThumbnail({ preset, onClick, isSelected }: {
         >
           <ambientLight intensity={0.5} />
           <pointLight position={[10, 10, 10]} intensity={1} />
+          <spotLight position={[5, 5, 5]} intensity={0.5} />
           <ThumbnailMonad preset={preset} />
-          <Environment preset="studio" />
           <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={2} />
         </Canvas>
         {isSelected && (
