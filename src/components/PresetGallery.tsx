@@ -2,43 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { defaultPresets, type MonadPreset } from '@/data/monadPresets';
-import { Canvas } from '@react-three/fiber';
-import { Environment, OrbitControls } from '@react-three/drei';
-import * as THREE from 'three';
 import { Trash2, Save, Upload, Download, Check, X, Loader2 } from 'lucide-react';
-
-// Simplified Monad for thumbnails
-function ThumbnailMonad({ preset }: { preset: MonadPreset }) {
-  // Defensive checks for preset config
-  const material = preset?.config?.material || {};
-  
-  return (
-    <mesh>
-      <torusKnotGeometry args={[1, 0.3, 128, 16]} />
-      <meshPhysicalMaterial
-        color={material.color ?? '#8b5cf6'}
-        metalness={material.metalness ?? 0.9}
-        roughness={material.roughness ?? 0.1}
-        reflectivity={material.reflectivity ?? 1}
-        clearcoat={material.clearcoat ?? 1}
-        clearcoatRoughness={material.clearcoatRoughness ?? 0.1}
-        transmission={material.transmission ?? 0}
-        ior={material.ior ?? 1.5}
-        thickness={material.thickness ?? 1}
-        specularIntensity={material.specularIntensity ?? 1}
-        specularColor={material.specularColor ?? '#ffffff'}
-        iridescence={material.iridescence ?? 0.8}
-        iridescenceIOR={material.iridescenceIOR ?? 1.3}
-        iridescenceThicknessRange={material.iridescenceThicknessRange ?? [100, 400]}
-        sheen={material.sheen ?? 0}
-        sheenRoughness={material.sheenRoughness ?? 0.5}
-        sheenColor={material.sheenColor ?? '#ffffff'}
-        emissive={material.emissive ?? '#000000'}
-        emissiveIntensity={material.emissiveIntensity ?? 0}
-      />
-    </mesh>
-  );
-}
 
 // Thumbnail component
 function PresetThumbnail({ preset, onClick, isSelected }: { 
@@ -72,24 +36,25 @@ function PresetThumbnail({ preset, onClick, isSelected }: {
       onClick={onClick}
       className={`
         relative cursor-pointer rounded-lg overflow-hidden transition-all duration-300
-        ${isSelected 
-          ? 'ring-2 ring-purple-500 scale-105 shadow-xl' 
+        ${isSelected
+          ? 'ring-2 ring-purple-500 scale-105 shadow-xl'
           : 'hover:scale-102 hover:shadow-lg'
         }
       `}
     >
-      {/* 3D Thumbnail */}
-      <div className="w-full h-32 relative bg-gray-900">
-        <Canvas
-          camera={{ position: [0, 0, 3], fov: 50 }}
-          gl={{ preserveDrawingBuffer: true, antialias: true }}
-        >
-          <ambientLight intensity={0.5} />
-          <pointLight position={[10, 10, 10]} intensity={1} />
-          <spotLight position={[5, 5, 5]} intensity={0.5} />
-          <ThumbnailMonad preset={preset} />
-          <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={2} />
-        </Canvas>
+      {/* 2D Gradient Thumbnail (temporarily replacing 3D to avoid shader issues) */}
+      <div
+        className="w-full h-32 relative bg-gray-900"
+        style={{
+          background: thumbnail || `linear-gradient(135deg, ${preset?.config?.material?.color || '#8b5cf6'}, ${preset?.config?.material?.emissive || '#000000'})`,
+        }}
+      >
+        {/* Visual indicator for preset type */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-white/20 text-4xl font-bold">
+            {preset.category.charAt(0)}
+          </div>
+        </div>
         {isSelected && (
           <div className="absolute top-2 right-2 bg-purple-500 text-white rounded-full p-1">
             <Check size={16} />

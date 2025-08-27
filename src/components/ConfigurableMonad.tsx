@@ -195,120 +195,152 @@ function Ground({ config }: { config: any }) {
 export function ConfigurableMonad() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [showGallery, setShowGallery] = useState(true);
+  const [presetConfig, setPresetConfig] = useState<any>(null);
 
-  // Check for stored preset but don't auto-apply on load to ensure proper monad shape
+  // Check for stored preset and apply only if intentionally loaded
   useEffect(() => {
-    // Clear any stored preset to ensure we start with default monad shape
-    localStorage.removeItem('currentPreset');
+    const storedPreset = localStorage.getItem('currentPreset');
+    const intentionallyLoaded = localStorage.getItem('presetIntentionallyLoaded');
+    
+    if (intentionallyLoaded === 'true' && storedPreset) {
+      // Parse and apply the preset
+      try {
+        const preset = JSON.parse(storedPreset);
+        console.log('Loading preset:', preset);
+        setPresetConfig(preset);
+        // Clear the flags after a small delay to ensure they're used
+        setTimeout(() => {
+          localStorage.removeItem('presetIntentionallyLoaded');
+          localStorage.removeItem('currentPreset');
+        }, 100);
+      } catch (e) {
+        console.error('Failed to parse preset:', e);
+      }
+    }
   }, []);
+
+  // Use preset values if available, otherwise use defaults
+  const getPresetValue = (category: string, key: string, defaultValue: any) => {
+    if (presetConfig && presetConfig[category] && presetConfig[category][key] !== undefined) {
+      const value = presetConfig[category][key];
+      // Handle Leva value objects that might have been saved
+      if (value && typeof value === 'object' && 'value' in value) {
+        return value.value;
+      }
+      // Debug logging
+      console.log(`Getting preset value for ${category}.${key}:`, value);
+      return value;
+    }
+    return defaultValue;
+  };
 
   // All controls organized to match preset structure
   const config = useControls({
     "🎨 Material": folder({
-      color: "#ffffff",
-      metalness: { value: 1.0, min: 0, max: 1, step: 0.01 },
-      roughness: { value: 0.0, min: 0, max: 1, step: 0.01 },
-      reflectivity: { value: 0.5, min: 0, max: 1, step: 0.01 },
-      clearcoat: { value: 0, min: 0, max: 1, step: 0.01 },
-      clearcoatRoughness: { value: 0, min: 0, max: 1, step: 0.01 },
-      transmission: { value: 0, min: 0, max: 1, step: 0.01 },
-      ior: { value: 1.5, min: 1, max: 2.333, step: 0.001 },
-      thickness: { value: 0, min: 0, max: 5, step: 0.01 },
-      specularIntensity: { value: 1, min: 0, max: 1, step: 0.01 },
-      specularColor: "#ffffff",
-      iridescence: { value: 0, min: 0, max: 1, step: 0.01 },
-      iridescenceIOR: { value: 1.3, min: 1, max: 2.333, step: 0.001 },
-      iridescenceThicknessRange: { value: [100, 400], min: 0, max: 1000, step: 1 },
-      sheen: { value: 0, min: 0, max: 1, step: 0.01 },
-      sheenRoughness: { value: 1, min: 0, max: 1, step: 0.01 },
-      sheenColor: "#ffffff",
-      emissive: "#000000",
-      emissiveIntensity: { value: 0, min: 0, max: 1, step: 0.01 },
-      envMapIntensity: { value: 1, min: 0, max: 5, step: 0.01 },
+      color: getPresetValue('material', 'color', "#ffffff"),
+      metalness: { value: getPresetValue('material', 'metalness', 1.0), min: 0, max: 1, step: 0.01 },
+      roughness: { value: getPresetValue('material', 'roughness', 0.0), min: 0, max: 1, step: 0.01 },
+      reflectivity: { value: getPresetValue('material', 'reflectivity', 0.5), min: 0, max: 1, step: 0.01 },
+      clearcoat: { value: getPresetValue('material', 'clearcoat', 0), min: 0, max: 1, step: 0.01 },
+      clearcoatRoughness: { value: getPresetValue('material', 'clearcoatRoughness', 0), min: 0, max: 1, step: 0.01 },
+      transmission: { value: getPresetValue('material', 'transmission', 0), min: 0, max: 1, step: 0.01 },
+      ior: { value: getPresetValue('material', 'ior', 1.5), min: 1, max: 2.333, step: 0.001 },
+      thickness: { value: getPresetValue('material', 'thickness', 0), min: 0, max: 5, step: 0.01 },
+      specularIntensity: { value: getPresetValue('material', 'specularIntensity', 1), min: 0, max: 1, step: 0.01 },
+      specularColor: getPresetValue('material', 'specularColor', "#ffffff"),
+      iridescence: { value: getPresetValue('material', 'iridescence', 0), min: 0, max: 1, step: 0.01 },
+      iridescenceIOR: { value: getPresetValue('material', 'iridescenceIOR', 1.3), min: 1, max: 2.333, step: 0.001 },
+      iridescenceThicknessRange: { value: getPresetValue('material', 'iridescenceThicknessRange', [100, 400]), min: 0, max: 1000, step: 1 },
+      sheen: { value: getPresetValue('material', 'sheen', 0), min: 0, max: 1, step: 0.01 },
+      sheenRoughness: { value: getPresetValue('material', 'sheenRoughness', 1), min: 0, max: 1, step: 0.01 },
+      sheenColor: getPresetValue('material', 'sheenColor', "#ffffff"),
+      emissive: getPresetValue('material', 'emissive', "#000000"),
+      emissiveIntensity: { value: getPresetValue('material', 'emissiveIntensity', 0), min: 0, max: 1, step: 0.01 },
+      envMapIntensity: { value: getPresetValue('material', 'envMapIntensity', 1), min: 0, max: 5, step: 0.01 },
     }),
 
     "📐 Geometry": folder({
-      scale: { value: 1.5, min: 0.1, max: 5, step: 0.1 },
-      radius: { value: 1, min: 0.1, max: 3, step: 0.01 },
-      tube: { value: 0.3, min: 0.01, max: 1, step: 0.01 },
-      radialSegments: { value: 128, min: 3, max: 256, step: 1 },
-      tubularSegments: { value: 16, min: 3, max: 64, step: 1 },
-      p: { value: 2, min: 1, max: 10, step: 1 },
-      q: { value: 3, min: 1, max: 10, step: 1 },
+      scale: { value: getPresetValue('geometry', 'scale', 1.5), min: 0.1, max: 5, step: 0.1 },
+      radius: { value: getPresetValue('geometry', 'radius', 1), min: 0.1, max: 3, step: 0.01 },
+      tube: { value: getPresetValue('geometry', 'tube', 0.3), min: 0.01, max: 1, step: 0.01 },
+      radialSegments: { value: getPresetValue('geometry', 'radialSegments', 128), min: 3, max: 256, step: 1 },
+      tubularSegments: { value: getPresetValue('geometry', 'tubularSegments', 16), min: 3, max: 64, step: 1 },
+      p: { value: getPresetValue('geometry', 'p', 2), min: 1, max: 10, step: 1 },
+      q: { value: getPresetValue('geometry', 'q', 3), min: 1, max: 10, step: 1 },
     }),
 
     "📍 Transform": folder({
-      positionX: { value: 0, min: -5, max: 5, step: 0.1 },
-      positionY: { value: 0, min: -5, max: 5, step: 0.1 },
-      positionZ: { value: 0, min: -5, max: 5, step: 0.1 },
+      positionX: { value: getPresetValue('transform', 'positionX', 0), min: -5, max: 5, step: 0.1 },
+      positionY: { value: getPresetValue('transform', 'positionY', 0), min: -5, max: 5, step: 0.1 },
+      positionZ: { value: getPresetValue('transform', 'positionZ', 0), min: -5, max: 5, step: 0.1 },
     }),
 
     "🎭 Animation": folder({
-      autoRotate: true,
-      rotationSpeed: { value: 0.5, min: 0, max: 2, step: 0.01 },
-      breathing: false,
-      breathingSpeed: { value: 1, min: 0.1, max: 5, step: 0.1 },
-      breathingIntensity: { value: 0.1, min: 0, max: 0.5, step: 0.01 },
+      autoRotate: getPresetValue('animation', 'autoRotate', true),
+      rotationSpeed: { value: getPresetValue('animation', 'rotationSpeed', 0.5), min: 0, max: 2, step: 0.01 },
+      breathing: getPresetValue('animation', 'breathing', false),
+      breathingSpeed: { value: getPresetValue('animation', 'breathingSpeed', 1), min: 0.1, max: 5, step: 0.1 },
+      breathingIntensity: { value: getPresetValue('animation', 'breathingIntensity', 0.1), min: 0, max: 0.5, step: 0.01 },
     }),
 
     "🌍 Environment": folder({
       preset: {
-        value: "studio",
+        value: getPresetValue('environment', 'preset', "studio"),
         options: Object.keys(HDR_PRESETS),
       },
-      background: false,
-      backgroundBlur: { value: 0.5, min: 0, max: 1, step: 0.01 },
+      background: getPresetValue('environment', 'background', false),
+      backgroundBlur: { value: getPresetValue('environment', 'backgroundBlur', 0.5), min: 0, max: 1, step: 0.01 },
     }),
 
     "💡 Lighting": folder({
       // Ambient
-      ambientIntensity: { value: 0.3, min: 0, max: 2, step: 0.01 },
-      ambientColor: "#ffffff",
+      ambientIntensity: { value: getPresetValue('lighting', 'ambientIntensity', 0.3), min: 0, max: 2, step: 0.01 },
+      ambientColor: getPresetValue('lighting', 'ambientColor', "#ffffff"),
       
       // Key Light
-      keyLightEnabled: true,
-      keyLightIntensity: { value: 1, min: 0, max: 5, step: 0.01 },
-      keyLightColor: "#ffffff",
-      keyLightX: { value: 5, min: -10, max: 10, step: 0.1 },
-      keyLightY: { value: 5, min: -10, max: 10, step: 0.1 },
-      keyLightZ: { value: 5, min: -10, max: 10, step: 0.1 },
+      keyLightEnabled: getPresetValue('lighting', 'keyLightEnabled', true),
+      keyLightIntensity: { value: getPresetValue('lighting', 'keyLightIntensity', 1), min: 0, max: 5, step: 0.01 },
+      keyLightColor: getPresetValue('lighting', 'keyLightColor', "#ffffff"),
+      keyLightX: { value: getPresetValue('lighting', 'keyLightX', 5), min: -10, max: 10, step: 0.1 },
+      keyLightY: { value: getPresetValue('lighting', 'keyLightY', 5), min: -10, max: 10, step: 0.1 },
+      keyLightZ: { value: getPresetValue('lighting', 'keyLightZ', 5), min: -10, max: 10, step: 0.1 },
       
       // Fill Light
-      fillLightEnabled: true,
-      fillLightIntensity: { value: 0.5, min: 0, max: 5, step: 0.01 },
-      fillLightColor: "#4169e1",
-      fillLightX: { value: -5, min: -10, max: 10, step: 0.1 },
-      fillLightY: { value: 0, min: -10, max: 10, step: 0.1 },
-      fillLightZ: { value: 5, min: -10, max: 10, step: 0.1 },
+      fillLightEnabled: getPresetValue('lighting', 'fillLightEnabled', true),
+      fillLightIntensity: { value: getPresetValue('lighting', 'fillLightIntensity', 0.5), min: 0, max: 5, step: 0.01 },
+      fillLightColor: getPresetValue('lighting', 'fillLightColor', "#4169e1"),
+      fillLightX: { value: getPresetValue('lighting', 'fillLightX', -5), min: -10, max: 10, step: 0.1 },
+      fillLightY: { value: getPresetValue('lighting', 'fillLightY', 0), min: -10, max: 10, step: 0.1 },
+      fillLightZ: { value: getPresetValue('lighting', 'fillLightZ', 5), min: -10, max: 10, step: 0.1 },
       
       // Rim Light
-      rimLightEnabled: false,
-      rimLightIntensity: { value: 0.5, min: 0, max: 5, step: 0.01 },
-      rimLightColor: "#ffd700",
-      rimLightX: { value: 0, min: -10, max: 10, step: 0.1 },
-      rimLightY: { value: 0, min: -10, max: 10, step: 0.1 },
-      rimLightZ: { value: -5, min: -10, max: 10, step: 0.1 },
+      rimLightEnabled: getPresetValue('lighting', 'rimLightEnabled', false),
+      rimLightIntensity: { value: getPresetValue('lighting', 'rimLightIntensity', 0.5), min: 0, max: 5, step: 0.01 },
+      rimLightColor: getPresetValue('lighting', 'rimLightColor', "#ffd700"),
+      rimLightX: { value: getPresetValue('lighting', 'rimLightX', 0), min: -10, max: 10, step: 0.1 },
+      rimLightY: { value: getPresetValue('lighting', 'rimLightY', 0), min: -10, max: 10, step: 0.1 },
+      rimLightZ: { value: getPresetValue('lighting', 'rimLightZ', -5), min: -10, max: 10, step: 0.1 },
     }),
 
     "🌊 Stage": folder({
-      showGround: false,
-      groundColor: "#191919",
-      groundRoughness: { value: 0.8, min: 0, max: 1, step: 0.01 },
-      groundMetalness: { value: 0, min: 0, max: 1, step: 0.01 },
-      groundBlur: { value: 300, min: 0, max: 1000, step: 10 },
-      groundMixBlur: { value: 1, min: 0, max: 1, step: 0.01 },
-      groundMixStrength: { value: 80, min: 0, max: 100, step: 1 },
-      groundDepthScale: { value: 1.2, min: 0, max: 5, step: 0.1 },
-      showShadows: true,
+      showGround: getPresetValue('stage', 'showGround', false),
+      groundColor: getPresetValue('stage', 'groundColor', "#191919"),
+      groundRoughness: { value: getPresetValue('stage', 'groundRoughness', 0.8), min: 0, max: 1, step: 0.01 },
+      groundMetalness: { value: getPresetValue('stage', 'groundMetalness', 0), min: 0, max: 1, step: 0.01 },
+      groundBlur: { value: getPresetValue('stage', 'groundBlur', 300), min: 0, max: 1000, step: 10 },
+      groundMixBlur: { value: getPresetValue('stage', 'groundMixBlur', 1), min: 0, max: 1, step: 0.01 },
+      groundMixStrength: { value: getPresetValue('stage', 'groundMixStrength', 80), min: 0, max: 100, step: 1 },
+      groundDepthScale: { value: getPresetValue('stage', 'groundDepthScale', 1.2), min: 0, max: 5, step: 0.1 },
+      showShadows: getPresetValue('stage', 'showShadows', true),
     }),
 
     "📸 Camera": folder({
-      fov: { value: 50, min: 20, max: 80, step: 1 },
-      cameraX: { value: 3, min: -10, max: 10, step: 0.1 },
-      cameraY: { value: 2, min: -10, max: 10, step: 0.1 },
-      cameraZ: { value: 5, min: 2, max: 15, step: 0.1 },
-      autoRotateCamera: false,
-      autoRotateCameraSpeed: { value: 1, min: 0.1, max: 5, step: 0.1 },
+      fov: { value: getPresetValue('camera', 'fov', 50), min: 20, max: 80, step: 1 },
+      cameraX: { value: getPresetValue('camera', 'cameraX', 3), min: -10, max: 10, step: 0.1 },
+      cameraY: { value: getPresetValue('camera', 'cameraY', 2), min: -10, max: 10, step: 0.1 },
+      cameraZ: { value: getPresetValue('camera', 'cameraZ', 5), min: 2, max: 15, step: 0.1 },
+      autoRotateCamera: getPresetValue('camera', 'autoRotateCamera', false),
+      autoRotateCameraSpeed: { value: getPresetValue('camera', 'autoRotateCameraSpeed', 1), min: 0.1, max: 5, step: 0.1 },
     }),
 
     "🎯 Actions": folder({
@@ -454,97 +486,130 @@ export function ConfigurableMonad() {
     window.location.reload();
   };
 
+  // Helper function to extract value from Leva controls
+  const getLevaValue = (val: any, defaultValue: any) => {
+    // Handle undefined or null
+    if (val === undefined || val === null) {
+      return defaultValue;
+    }
+    
+    // Handle arrays (for range values that might return tuples)
+    if (Array.isArray(val)) {
+      // If it's a tuple from a slider range, take the first value
+      if (val.length > 0 && typeof val[0] === 'number') {
+        return val[0];
+      }
+      return val; // Return array as-is for things like iridescenceThicknessRange
+    }
+    
+    // Handle Leva value objects
+    if (typeof val === 'object' && 'value' in val) {
+      return getLevaValue(val.value, defaultValue);
+    }
+    
+    // Handle objects that might have nested properties
+    if (typeof val === 'object' && !Array.isArray(val)) {
+      const keys = Object.keys(val);
+      // If it has a single property, extract it
+      if (keys.length === 1 && keys[0] !== 'value') {
+        return getLevaValue(val[keys[0]], defaultValue);
+      }
+    }
+    
+    return val;
+  };
+
   // Structure config for PresetGallery with default values
   // Check if config exists and provide complete defaults if not
   const structuredConfig = config ? {
     material: {
-      color: config.color || "#ffffff",
-      metalness: config.metalness ?? 1.0,
-      roughness: config.roughness ?? 0.0,
-      reflectivity: config.reflectivity ?? 0.5,
-      clearcoat: config.clearcoat ?? 0,
-      clearcoatRoughness: config.clearcoatRoughness ?? 0,
-      transmission: config.transmission ?? 0,
-      ior: config.ior ?? 1.5,
-      thickness: config.thickness ?? 0,
-      specularIntensity: config.specularIntensity ?? 1,
-      specularColor: config.specularColor || "#ffffff",
-      iridescence: config.iridescence ?? 0,
-      iridescenceIOR: config.iridescenceIOR ?? 1.3,
-      iridescenceThicknessRange: config.iridescenceThicknessRange || [100, 400],
-      sheen: config.sheen ?? 0,
-      sheenRoughness: config.sheenRoughness ?? 1,
-      sheenColor: config.sheenColor || "#ffffff",
-      emissive: config.emissive || "#000000",
-      emissiveIntensity: config.emissiveIntensity ?? 0,
-      envMapIntensity: config.envMapIntensity ?? 1,
+      color: getLevaValue(config.color, "#ffffff"),
+      metalness: getLevaValue(config.metalness, 1.0),
+      roughness: getLevaValue(config.roughness, 0.0),
+      reflectivity: getLevaValue(config.reflectivity, 0.5),
+      clearcoat: getLevaValue(config.clearcoat, 0),
+      clearcoatRoughness: getLevaValue(config.clearcoatRoughness, 0),
+      transmission: getLevaValue(config.transmission, 0),
+      ior: getLevaValue(config.ior, 1.5),
+      thickness: getLevaValue(config.thickness, 0),
+      specularIntensity: getLevaValue(config.specularIntensity, 1),
+      specularColor: getLevaValue(config.specularColor, "#ffffff"),
+      iridescence: getLevaValue(config.iridescence, 0),
+      iridescenceIOR: getLevaValue(config.iridescenceIOR, 1.3),
+      iridescenceThicknessRange: getLevaValue(config.iridescenceThicknessRange, [100, 400]),
+      sheen: getLevaValue(config.sheen, 0),
+      sheenRoughness: getLevaValue(config.sheenRoughness, 1),
+      sheenColor: getLevaValue(config.sheenColor, "#ffffff"),
+      emissive: getLevaValue(config.emissive, "#000000"),
+      emissiveIntensity: getLevaValue(config.emissiveIntensity, 0),
+      envMapIntensity: getLevaValue(config.envMapIntensity, 1),
     },
     geometry: {
-      scale: config.scale ?? 1.5,
-      radius: config.radius ?? 1,
-      tube: config.tube ?? 0.3,
-      radialSegments: config.radialSegments ?? 128,
-      tubularSegments: config.tubularSegments ?? 16,
-      p: config.p ?? 2,
-      q: config.q ?? 3,
+      scale: getLevaValue(config.scale, 1.5),
+      radius: getLevaValue(config.radius, 1),
+      tube: getLevaValue(config.tube, 0.3),
+      radialSegments: getLevaValue(config.radialSegments, 128),
+      tubularSegments: getLevaValue(config.tubularSegments, 16),
+      p: getLevaValue(config.p, 2),
+      q: getLevaValue(config.q, 3),
     },
     transform: {
-      positionX: config.positionX ?? 0,
-      positionY: config.positionY ?? 0,
-      positionZ: config.positionZ ?? 0,
+      positionX: getLevaValue(config.positionX, 0),
+      positionY: getLevaValue(config.positionY, 0),
+      positionZ: getLevaValue(config.positionZ, 0),
     },
     animation: {
-      autoRotate: config.autoRotate ?? true,
-      rotationSpeed: config.rotationSpeed ?? 0.5,
-      breathing: config.breathing ?? false,
-      breathingSpeed: config.breathingSpeed ?? 1,
-      breathingIntensity: config.breathingIntensity ?? 0.1,
+      autoRotate: getLevaValue(config.autoRotate, true),
+      rotationSpeed: getLevaValue(config.rotationSpeed, 0.5),
+      breathing: getLevaValue(config.breathing, false),
+      breathingSpeed: getLevaValue(config.breathingSpeed, 1),
+      breathingIntensity: getLevaValue(config.breathingIntensity, 0.1),
     },
     environment: {
-      preset: config.preset || "studio",
-      background: config.background ?? false,
-      backgroundBlur: config.backgroundBlur ?? 0.5,
+      preset: getLevaValue(config.preset, "studio"),
+      background: getLevaValue(config.background, false),
+      backgroundBlur: getLevaValue(config.backgroundBlur, 0.5),
     },
     lighting: {
-      ambientIntensity: config.ambientIntensity ?? 0.3,
-      ambientColor: config.ambientColor || "#ffffff",
-      keyLightEnabled: config.keyLightEnabled ?? true,
-      keyLightIntensity: config.keyLightIntensity ?? 1,
-      keyLightColor: config.keyLightColor || "#ffffff",
-      keyLightX: config.keyLightX ?? 5,
-      keyLightY: config.keyLightY ?? 5,
-      keyLightZ: config.keyLightZ ?? 5,
-      fillLightEnabled: config.fillLightEnabled ?? true,
-      fillLightIntensity: config.fillLightIntensity ?? 0.5,
-      fillLightColor: config.fillLightColor || "#4169e1",
-      fillLightX: config.fillLightX ?? -5,
-      fillLightY: config.fillLightY ?? 0,
-      fillLightZ: config.fillLightZ ?? 5,
-      rimLightEnabled: config.rimLightEnabled ?? false,
-      rimLightIntensity: config.rimLightIntensity ?? 0.5,
-      rimLightColor: config.rimLightColor || "#ffd700",
-      rimLightX: config.rimLightX ?? 0,
-      rimLightY: config.rimLightY ?? 0,
-      rimLightZ: config.rimLightZ ?? -5,
+      ambientIntensity: getLevaValue(config.ambientIntensity, 0.3),
+      ambientColor: getLevaValue(config.ambientColor, "#ffffff"),
+      keyLightEnabled: getLevaValue(config.keyLightEnabled, true),
+      keyLightIntensity: getLevaValue(config.keyLightIntensity, 1),
+      keyLightColor: getLevaValue(config.keyLightColor, "#ffffff"),
+      keyLightX: getLevaValue(config.keyLightX, 5),
+      keyLightY: getLevaValue(config.keyLightY, 5),
+      keyLightZ: getLevaValue(config.keyLightZ, 5),
+      fillLightEnabled: getLevaValue(config.fillLightEnabled, true),
+      fillLightIntensity: getLevaValue(config.fillLightIntensity, 0.5),
+      fillLightColor: getLevaValue(config.fillLightColor, "#4169e1"),
+      fillLightX: getLevaValue(config.fillLightX, -5),
+      fillLightY: getLevaValue(config.fillLightY, 0),
+      fillLightZ: getLevaValue(config.fillLightZ, 5),
+      rimLightEnabled: getLevaValue(config.rimLightEnabled, false),
+      rimLightIntensity: getLevaValue(config.rimLightIntensity, 0.5),
+      rimLightColor: getLevaValue(config.rimLightColor, "#ffd700"),
+      rimLightX: getLevaValue(config.rimLightX, 0),
+      rimLightY: getLevaValue(config.rimLightY, 0),
+      rimLightZ: getLevaValue(config.rimLightZ, -5),
     },
     stage: {
-      showGround: config.showGround ?? false,
-      groundColor: config.groundColor || "#191919",
-      groundRoughness: config.groundRoughness ?? 0.8,
-      groundMetalness: config.groundMetalness ?? 0,
-      groundBlur: config.groundBlur ?? 300,
-      groundMixBlur: config.groundMixBlur ?? 1,
-      groundMixStrength: config.groundMixStrength ?? 80,
-      groundDepthScale: config.groundDepthScale ?? 1.2,
-      showShadows: config.showShadows ?? true,
+      showGround: getLevaValue(config.showGround, false),
+      groundColor: getLevaValue(config.groundColor, "#191919"),
+      groundRoughness: getLevaValue(config.groundRoughness, 0.8),
+      groundMetalness: getLevaValue(config.groundMetalness, 0),
+      groundBlur: getLevaValue(config.groundBlur, 300),
+      groundMixBlur: getLevaValue(config.groundMixBlur, 1),
+      groundMixStrength: getLevaValue(config.groundMixStrength, 80),
+      groundDepthScale: getLevaValue(config.groundDepthScale, 1.2),
+      showShadows: getLevaValue(config.showShadows, true),
     },
     camera: {
-      fov: config.fov ?? 50,
-      cameraX: config.cameraX ?? 3,
-      cameraY: config.cameraY ?? 2,
-      cameraZ: config.cameraZ ?? 5,
-      autoRotateCamera: config.autoRotateCamera ?? false,
-      autoRotateCameraSpeed: config.autoRotateCameraSpeed ?? 1,
+      fov: getLevaValue(config.fov, 50),
+      cameraX: getLevaValue(config.cameraX, 3),
+      cameraY: getLevaValue(config.cameraY, 2),
+      cameraZ: getLevaValue(config.cameraZ, 5),
+      autoRotateCamera: getLevaValue(config.autoRotateCamera, false),
+      autoRotateCameraSpeed: getLevaValue(config.autoRotateCameraSpeed, 1),
     },
   } : {
     // Complete default config when config is undefined
