@@ -33,8 +33,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -88,8 +87,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.2,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -141,8 +139,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -194,8 +191,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.1,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -250,8 +246,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -303,8 +298,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -356,8 +350,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -409,8 +402,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -464,8 +456,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -523,8 +514,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.1,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -576,8 +566,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -628,8 +617,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -680,8 +668,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -730,8 +717,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -778,8 +764,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -832,8 +817,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -893,8 +877,6 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
       },
       animation: {
         autoRotate: true,
@@ -948,8 +930,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1003,8 +984,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1058,8 +1038,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1122,8 +1101,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.2,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1175,8 +1153,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1227,8 +1204,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: false,
@@ -1276,8 +1252,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1332,8 +1307,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1382,8 +1356,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1435,8 +1408,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1486,8 +1458,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1545,8 +1516,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1597,8 +1567,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1645,8 +1614,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1695,8 +1663,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
@@ -1754,8 +1721,7 @@ export const defaultPresets: MonadPreset[] = [
         scale: 2.0,
         radius: 1.0,
         tube: 0.3,
-        p: 2,
-        q: 3,
+        
       },
       animation: {
         autoRotate: true,
