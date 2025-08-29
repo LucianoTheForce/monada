@@ -28,7 +28,7 @@ const HDR_PRESETS = {
   forest: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/forest_slope_1k.hdr",
   night: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/moonlit_golf_1k.hdr",
   apartment: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/modern_buildings_2_1k.hdr",
-  warehouse: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/warehouse_with_lights_1k.hdr",
+  warehouse: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/empty_warehouse_01_1k.hdr",
   beach: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloppenheim_06_1k.hdr",
   city: "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/potsdamer_platz_1k.hdr",
 };
@@ -56,15 +56,32 @@ function Monad({ config }: { config: any }) {
       meshRef.current.rotation.z += rotSpeed * delta * 0.5;
     }
     
-    // Breathing animation
-    const scale = geometry.scale ?? 1.5;
+    // Breathing animation - apply to both torus and sphere individually
+    const scale = geometry.scale ?? 1.4;
     if (animation.breathing) {
       const breathSpeed = animation.breathingSpeed ?? 1;
       const breathIntensity = animation.breathingIntensity ?? 0.1;
       const breathScale = 1 + Math.sin(state.clock.elapsedTime * breathSpeed) * breathIntensity;
+      
+      // Apply breathing to the entire group (affects both torus and sphere)
       meshRef.current.scale.setScalar(scale * breathScale);
+      
+      // Also apply individual breathing to ensure both elements animate
+      if (torusRef.current) {
+        torusRef.current.scale.setScalar(breathScale);
+      }
+      if (sphereRef.current) {
+        sphereRef.current.scale.setScalar(breathScale);
+      }
     } else {
       meshRef.current.scale.setScalar(scale);
+      // Reset individual scales when breathing is off
+      if (torusRef.current) {
+        torusRef.current.scale.setScalar(1);
+      }
+      if (sphereRef.current) {
+        sphereRef.current.scale.setScalar(1);
+      }
     }
   });
 
@@ -114,7 +131,7 @@ function Monad({ config }: { config: any }) {
       {/* Central Sphere (Always present - the dot in the center) */}
       <mesh ref={sphereRef} castShadow receiveShadow>
         <sphereGeometry args={[
-          (geometry.tube ?? 0.3) * 0.8,  // Sphere radius slightly smaller than tube thickness
+          (geometry.tube ?? 0.3) * (geometry.sphereScale ?? 0.8),  // Sphere radius with independent scale
           64,  // Width segments
           64   // Height segments
         ]} />
@@ -202,8 +219,9 @@ function Ground({ config }: { config: any }) {
 
 export function ConfigurableMonad() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [showGallery, setShowGallery] = useState(true);
+  // Gallery is always visible, no toggle
   const [presetConfig, setPresetConfig] = useState<any>(null);
+  const [showMenus, setShowMenus] = useState(true); // Controls both PresetGallery and Leva panels
 
   // Use preset values if available, otherwise use defaults
   const getPresetValue = (category: string, key: string, defaultValue: any) => {
@@ -222,7 +240,8 @@ export function ConfigurableMonad() {
 
   // All controls organized to match preset structure
   // Use presetConfig values as initial values when available
-  const config = useControls(() => ({
+  // When passing a function to useControls, it returns [values, set, get]
+  const [config, set] = useControls(() => ({
     "🎨 Material": folder({
       color: getPresetValue('material', 'color', "#ffffff"),
       metalness: { value: getPresetValue('material', 'metalness', 1.0), min: 0, max: 1, step: 0.01 },
@@ -247,9 +266,10 @@ export function ConfigurableMonad() {
     }),
 
     "📐 Geometry": folder({
-      scale: { value: getPresetValue('geometry', 'scale', 1.5), min: 0.1, max: 5, step: 0.1 },
-      radius: { value: getPresetValue('geometry', 'radius', 1), min: 0.1, max: 3, step: 0.01 },
-      tube: { value: getPresetValue('geometry', 'tube', 0.3), min: 0.01, max: 1, step: 0.01 },
+      scale: { value: getPresetValue('geometry', 'scale', 1.4), min: 0.1, max: 5, step: 0.1 },
+      radius: { value: getPresetValue('geometry', 'radius', 1.79), min: 0.1, max: 3, step: 0.01 },
+      tube: { value: getPresetValue('geometry', 'tube', 0.30), min: 0.01, max: 1, step: 0.01 },
+      sphereScale: { value: getPresetValue('geometry', 'sphereScale', 1.38), min: 0.1, max: 2, step: 0.01 },
     }),
 
     "📍 Transform": folder({
@@ -327,9 +347,6 @@ export function ConfigurableMonad() {
     }),
 
     "🎯 Actions": folder({
-      toggleGallery: button(() => {
-        setShowGallery(!showGallery);
-      }),
       resetView: button(() => {
         window.location.reload();
       }),
@@ -367,6 +384,7 @@ export function ConfigurableMonad() {
             scale: (config as any).scale,
             radius: (config as any).radius,
             tube: (config as any).tube,
+            sphereScale: (config as any).sphereScale,
           },
           transform: {
             positionX: (config as any).positionX,
@@ -458,7 +476,109 @@ export function ConfigurableMonad() {
   // Function to apply preset in real-time
   const applyPreset = (preset: MonadPreset) => {
     console.log('Applying preset:', preset.name);
+    // Update the preset config state
     setPresetConfig(preset.config);
+    
+    // Use Leva's set function to update all control values
+    const updates: Record<string, any> = {};
+    
+    // Material properties
+    if (preset.config.material) {
+      if (preset.config.material.color) updates.color = preset.config.material.color;
+      if (preset.config.material.emissive) updates.emissive = preset.config.material.emissive;
+      if (preset.config.material.emissiveIntensity !== undefined) updates.emissiveIntensity = preset.config.material.emissiveIntensity;
+      if (preset.config.material.metalness !== undefined) updates.metalness = preset.config.material.metalness;
+      if (preset.config.material.roughness !== undefined) updates.roughness = preset.config.material.roughness;
+      if (preset.config.material.transmission !== undefined) updates.transmission = preset.config.material.transmission;
+      if (preset.config.material.thickness !== undefined) updates.thickness = preset.config.material.thickness;
+      if (preset.config.material.ior !== undefined) updates.ior = preset.config.material.ior;
+      if (preset.config.material.reflectivity !== undefined) updates.reflectivity = preset.config.material.reflectivity;
+      if (preset.config.material.clearcoat !== undefined) updates.clearcoat = preset.config.material.clearcoat;
+      if (preset.config.material.clearcoatRoughness !== undefined) updates.clearcoatRoughness = preset.config.material.clearcoatRoughness;
+      if (preset.config.material.sheen !== undefined) updates.sheen = preset.config.material.sheen;
+      if (preset.config.material.sheenColor) updates.sheenColor = preset.config.material.sheenColor;
+      if (preset.config.material.sheenRoughness !== undefined) updates.sheenRoughness = preset.config.material.sheenRoughness;
+      if (preset.config.material.specularIntensity !== undefined) updates.specularIntensity = preset.config.material.specularIntensity;
+      if (preset.config.material.specularColor) updates.specularColor = preset.config.material.specularColor;
+      if (preset.config.material.attenuationDistance !== undefined) updates.attenuationDistance = preset.config.material.attenuationDistance;
+      if (preset.config.material.attenuationColor) updates.attenuationColor = preset.config.material.attenuationColor;
+      if (preset.config.material.anisotropy !== undefined) updates.anisotropy = preset.config.material.anisotropy;
+      if (preset.config.material.anisotropyRotation !== undefined) updates.anisotropyRotation = preset.config.material.anisotropyRotation;
+    }
+    
+    // Geometry properties
+    if (preset.config.geometry) {
+      if (preset.config.geometry.scale !== undefined) updates.scale = preset.config.geometry.scale;
+      if (preset.config.geometry.radius !== undefined) updates.radius = preset.config.geometry.radius;
+      if (preset.config.geometry.tube !== undefined) updates.tube = preset.config.geometry.tube;
+      if (preset.config.geometry.sphereScale !== undefined) updates.sphereScale = preset.config.geometry.sphereScale;
+    }
+    
+    // Transform properties
+    if (preset.config.transform) {
+      if (preset.config.transform.positionX !== undefined) updates.positionX = preset.config.transform.positionX;
+      if (preset.config.transform.positionY !== undefined) updates.positionY = preset.config.transform.positionY;
+      if (preset.config.transform.positionZ !== undefined) updates.positionZ = preset.config.transform.positionZ;
+      if (preset.config.transform.rotationX !== undefined) updates.rotationX = preset.config.transform.rotationX;
+      if (preset.config.transform.rotationY !== undefined) updates.rotationY = preset.config.transform.rotationY;
+      if (preset.config.transform.rotationZ !== undefined) updates.rotationZ = preset.config.transform.rotationZ;
+    }
+    
+    // Animation properties
+    if (preset.config.animation) {
+      if (preset.config.animation.autoRotate !== undefined) updates.autoRotate = preset.config.animation.autoRotate;
+      if (preset.config.animation.rotationSpeed !== undefined) updates.rotationSpeed = preset.config.animation.rotationSpeed;
+      if (preset.config.animation.floatAnimation !== undefined) updates.floatAnimation = preset.config.animation.floatAnimation;
+      if (preset.config.animation.floatSpeed !== undefined) updates.floatSpeed = preset.config.animation.floatSpeed;
+      if (preset.config.animation.floatIntensity !== undefined) updates.floatIntensity = preset.config.animation.floatIntensity;
+      if (preset.config.animation.pulseAnimation !== undefined) updates.pulseAnimation = preset.config.animation.pulseAnimation;
+      if (preset.config.animation.pulseSpeed !== undefined) updates.pulseSpeed = preset.config.animation.pulseSpeed;
+      if (preset.config.animation.pulseIntensity !== undefined) updates.pulseIntensity = preset.config.animation.pulseIntensity;
+    }
+    
+    // Environment properties
+    if (preset.config.environment) {
+      if (preset.config.environment.background) updates.background = preset.config.environment.background;
+      if (preset.config.environment.backgroundBlur !== undefined) updates.backgroundBlur = preset.config.environment.backgroundBlur;
+      if (preset.config.environment.environmentIntensity !== undefined) updates.environmentIntensity = preset.config.environment.environmentIntensity;
+      if (preset.config.environment.preset) updates.preset = preset.config.environment.preset;
+    }
+    
+    // Lighting properties
+    if (preset.config.lighting) {
+      if (preset.config.lighting.ambientIntensity !== undefined) updates.ambientIntensity = preset.config.lighting.ambientIntensity;
+      if (preset.config.lighting.pointLightIntensity !== undefined) updates.pointLightIntensity = preset.config.lighting.pointLightIntensity;
+      if (preset.config.lighting.pointLightColor) updates.pointLightColor = preset.config.lighting.pointLightColor;
+      if (preset.config.lighting.spotLightIntensity !== undefined) updates.spotLightIntensity = preset.config.lighting.spotLightIntensity;
+      if (preset.config.lighting.spotLightColor) updates.spotLightColor = preset.config.lighting.spotLightColor;
+      if (preset.config.lighting.spotLightAngle !== undefined) updates.spotLightAngle = preset.config.lighting.spotLightAngle;
+      if (preset.config.lighting.spotLightPenumbra !== undefined) updates.spotLightPenumbra = preset.config.lighting.spotLightPenumbra;
+    }
+    
+    // Stage properties
+    if (preset.config.stage) {
+      if (preset.config.stage.shadows !== undefined) updates.shadows = preset.config.stage.shadows;
+      if (preset.config.stage.shadowOpacity !== undefined) updates.shadowOpacity = preset.config.stage.shadowOpacity;
+      if (preset.config.stage.shadowBlur !== undefined) updates.shadowBlur = preset.config.stage.shadowBlur;
+      if (preset.config.stage.groundReflection !== undefined) updates.groundReflection = preset.config.stage.groundReflection;
+      if (preset.config.stage.groundReflectivity !== undefined) updates.groundReflectivity = preset.config.stage.groundReflectivity;
+      if (preset.config.stage.gridHelper !== undefined) updates.gridHelper = preset.config.stage.gridHelper;
+      if (preset.config.stage.gridSize !== undefined) updates.gridSize = preset.config.stage.gridSize;
+      if (preset.config.stage.gridDivisions !== undefined) updates.gridDivisions = preset.config.stage.gridDivisions;
+    }
+    
+    // Camera properties
+    if (preset.config.camera) {
+      if (preset.config.camera.fov !== undefined) updates.fov = preset.config.camera.fov;
+      if (preset.config.camera.zoom !== undefined) updates.zoom = preset.config.camera.zoom;
+      if (preset.config.camera.near !== undefined) updates.near = preset.config.camera.near;
+      if (preset.config.camera.far !== undefined) updates.far = preset.config.camera.far;
+    }
+    
+    // Apply all updates to Leva controls
+    if (Object.keys(updates).length > 0) {
+      set(updates);
+    }
   };
 
   // Helper function to extract value from Leva controls
@@ -522,9 +642,10 @@ export function ConfigurableMonad() {
         envMapIntensity: getLevaValue((config as any).envMapIntensity, 1),
       },
       geometry: {
-        scale: getLevaValue((config as any).scale, 1.5),
-        radius: getLevaValue((config as any).radius, 1),
-        tube: getLevaValue((config as any).tube, 0.3),
+        scale: getLevaValue((config as any).scale, 1.4),
+        radius: getLevaValue((config as any).radius, 1.79),
+        tube: getLevaValue((config as any).tube, 0.30),
+        sphereScale: getLevaValue((config as any).sphereScale, 1.38),
       },
       transform: {
         positionX: getLevaValue((config as any).positionX, 0),
@@ -610,9 +731,10 @@ export function ConfigurableMonad() {
       envMapIntensity: 1,
     },
     geometry: {
-      scale: 1.5,
-      radius: 1,
-      tube: 0.3,
+      scale: 1.4,
+      radius: 1.79,
+      tube: 0.30,
+      sphereScale: 1.38,
     },
     transform: {
       positionX: 0,
@@ -675,122 +797,152 @@ export function ConfigurableMonad() {
   };
 
   useEffect(() => {
-    // Set loaded when config is ready - check for a key property
-    if (config && (config as any).color !== undefined) {
-      setIsLoaded(true);
+    // Debug logging to see what config contains
+    console.log('Config object:', config);
+    console.log('Config type:', typeof config);
+    if (config) {
+      console.log('Config keys:', Object.keys(config));
+      console.log('Config.color:', (config as any).color);
     }
-  }, [config]);
+    
+    // Debug menu state
+    console.log('Menu state - showMenus:', showMenus);
+    
+    // Set loaded immediately since we're using default values
+    setIsLoaded(true);
+  }, [config, showMenus]);
 
-  // Don't render anything until config is ready
-  if (!config || (config as any).color === undefined) {
+  // Add spacebar toggle for menus
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      // Check for spacebar without requiring document.body target
+      // This fixes the issue where focus might be on other elements
+      if (e.code === 'Space' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        // Only prevent default if we're not in an input field
+        const target = e.target as HTMLElement;
+        if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          console.log('Spacebar event detected');
+          setShowMenus(prev => {
+            const newValue = !prev;
+            console.log('Spacebar pressed - toggling both panels from', prev, 'to:', newValue);
+            return newValue;
+          });
+        } else {
+          console.log('Spacebar ignored - focus on input field');
+        }
+      }
+    };
+
+    console.log('Setting up spacebar listener');
+    window.addEventListener('keydown', handleKeyPress);
+    return () => {
+      console.log('Removing spacebar listener');
+      window.removeEventListener('keydown', handleKeyPress);
+    };
+  }, []);
+
+  // Show loading state only briefly during initial mount
+  if (!isLoaded && !config) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-900 via-purple-900 to-black">
+      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black">
         <div className="flex flex-col items-center space-y-4">
-          <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
-          <div className="text-purple-300 text-xl font-light tracking-wider">Initializing Configurator...</div>
+          <div className="w-16 h-16 border-4 border-gray-500 border-t-transparent rounded-full animate-spin"></div>
+          <div className="text-gray-300 text-xl font-light tracking-wider">Initializing Configurator...</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full relative bg-gradient-to-br from-gray-900 via-purple-900 to-black">
-      {/* Preset Gallery */}
-      {showGallery && (
+    <div className="w-full h-full relative bg-gradient-to-br from-gray-900 via-gray-800 to-black overflow-hidden">
+      {/* Preset Gallery - Toggle with spacebar */}
+      <div
+        className="absolute left-0 top-0 z-[1000] h-full"
+        style={{
+          transform: showMenus ? 'translateX(0)' : 'translateX(-100%)',
+          transition: 'transform 0.7s ease-in-out',
+          width: '320px' // Ensure the container has width
+        }}
+      >
         <PresetGallery
           onSelectPreset={applyPreset}
           currentConfig={structuredConfig}
           onSavePreset={(name, category) => {
             console.log("Saving preset:", name, category);
           }}
+          isEmbedded={true}
         />
-      )}
+      </div>
 
-      {/* Leva Controls Panel */}
-      <Leva
-        collapsed={false}
-        oneLineLabels={false}
-        hideCopyButton={false}
-        theme={{
-          sizes: {
-            rootWidth: "380px",
-            controlWidth: "160px",
-            numberInputMinWidth: "60px",
-            scrubberWidth: "8px",
-            scrubberHeight: "20px",
-            folderTitleHeight: "24px",
-            checkboxSize: "18px",
-            rowHeight: "28px",
-            colorPickerHeight: "100px",
-            colorPickerWidth: "160px",
-            imagePreviewHeight: "120px",
-            imagePreviewWidth: "120px",
-            monitorHeight: "60px",
-            titleBarHeight: "32px",
-          },
-          space: {
-            sm: "8px",
-            md: "12px",
-            rowGap: "10px",
-          },
-          fontSizes: {
-            root: "13px",
-            toolTip: "11px",
-          },
-          colors: {
-            elevation1: "rgba(20, 10, 40, 0.95)",
-            elevation2: "rgba(30, 15, 50, 0.98)",
-            elevation3: "rgba(40, 20, 60, 1)",
-            accent1: "#9333ea",
-            accent2: "#a855f7",
-            accent3: "#c084fc",
-            highlight1: "rgba(147, 51, 234, 0.4)",
-            highlight2: "rgba(168, 85, 247, 0.5)",
-            highlight3: "rgba(192, 132, 252, 0.6)",
-            vivid1: "#ff00ff",
-            folderWidgetColor: "#a855f7",
-            folderTextColor: "#e9d5ff",
-            toolTipBackground: "rgba(20, 10, 40, 0.98)",
-            toolTipText: "#e9d5ff",
-          },
-          radii: {
-            xs: "3px",
-            sm: "6px",
-            lg: "10px",
-          },
-          fonts: {
-            mono: "'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace",
-            sans: "'Inter', system-ui, sans-serif",
+      {/* Leva Controls Panel - Toggle with spacebar */}
+      <div
+        className="absolute right-0 top-0 z-[1000] h-full"
+        style={{
+          transform: showMenus ? 'translateX(0)' : 'translateX(100%)',
+          transition: 'transform 0.7s ease-in-out',
+          width: '380px' // Match Leva's rootWidth
+        }}
+      >
+        <Leva
+          collapsed={false}
+          oneLineLabels={false}
+          hideCopyButton={false}
+          theme={{
+            sizes: {
+              rootWidth: "380px",
+              controlWidth: "160px",
+              numberInputMinWidth: "60px",
+              scrubberWidth: "8px",
+              scrubberHeight: "20px",
+              folderTitleHeight: "24px",
+              checkboxSize: "18px",
+              rowHeight: "28px",
+              colorPickerHeight: "100px",
+              colorPickerWidth: "160px",
+              imagePreviewHeight: "120px",
+              imagePreviewWidth: "120px",
+              monitorHeight: "60px",
+              titleBarHeight: "32px",
+            },
+            space: {
+              sm: "8px",
+              md: "12px",
+              rowGap: "10px",
+            },
+            fontSizes: {
+              root: "13px",
+              toolTip: "11px",
+            },
+            colors: {
+              elevation1: "#000000",
+              elevation2: "#0a0a0a",
+              elevation3: "#1a1a1a",
+              accent1: "#ffffff",
+              accent2: "#ffffff",
+              accent3: "#ffffff",
+              highlight1: "#333333",
+              highlight2: "#444444",
+              highlight3: "#555555",
+              vivid1: "#ffffff",
+              folderWidgetColor: "#ffffff",
+              folderTextColor: "#ffffff",
+              toolTipBackground: "#000000",
+              toolTipText: "#ffffff",
+            },
+            radii: {
+              xs: "3px",
+              sm: "6px",
+              lg: "10px",
+            },
+            fonts: {
+              mono: "'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace",
+              sans: "'Inter', system-ui, sans-serif",
           },
         }}
-      />
-
-      {/* Floating Header */}
-      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 text-center pointer-events-none">
-        <h1 className="text-2xl font-thin text-white/80 tracking-[0.4em] uppercase">
-          Monad <span className="font-bold">Configurator</span>
-        </h1>
-        <div className="mt-1 h-[1px] w-32 mx-auto bg-gradient-to-r from-transparent via-purple-500 to-transparent"></div>
+        />
       </div>
 
-      {/* Control Hints */}
-      <div className="absolute bottom-4 right-4 z-10 text-right pointer-events-none">
-        <div className="bg-gradient-to-br from-purple-950/90 to-black/80 backdrop-blur-xl rounded-2xl px-6 py-4 space-y-2 border border-purple-400/30 shadow-2xl">
-          <h3 className="text-sm font-bold text-purple-300 mb-2">Controls</h3>
-          <p className="text-xs text-purple-200 flex items-center justify-end gap-2">
-            <span>Zoom</span>
-            <span className="bg-purple-800/50 px-2 py-1 rounded">Scroll</span>
-          </p>
-          <p className="text-xs text-purple-200 flex items-center justify-end gap-2">
-            <span>Rotate</span>
-            <span className="bg-purple-800/50 px-2 py-1 rounded">Left Drag</span>
-          </p>
-          <p className="text-xs text-purple-200 flex items-center justify-end gap-2">
-            <span>Pan</span>
-            <span className="bg-purple-800/50 px-2 py-1 rounded">Right Drag</span>
-          </p>
-        </div>
-      </div>
 
       {/* Canvas */}
       <Canvas

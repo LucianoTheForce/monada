@@ -30,10 +30,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 3.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -84,10 +84,10 @@ export const defaultPresets: MonadPreset[] = [
         emissiveIntensity: 0.1,
       },
       geometry: {
-        scale: 2.2,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -136,10 +136,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 3.5,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -188,10 +188,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 5.0,
       },
       geometry: {
-        scale: 2.1,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -243,10 +243,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 2.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -295,10 +295,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 2.5,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -347,10 +347,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 3.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -399,10 +399,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 2.8,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -453,10 +453,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 4.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -511,10 +511,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 5.0,
       },
       geometry: {
-        scale: 2.1,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -563,10 +563,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 3.5,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -614,10 +614,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 3.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -665,10 +665,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 2.5,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -714,10 +714,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 3.2,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -761,10 +761,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 2.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -814,10 +814,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 5.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -874,9 +874,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 5.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -927,10 +928,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 5.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -981,10 +982,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 5.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1035,10 +1036,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 4.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1071,7 +1072,7 @@ export const defaultPresets: MonadPreset[] = [
         vignetteOffset: 0.5,
       },
       stage: {
-        showGround: true,
+        showGround: false,
         groundColor: '#1a0033',
         showShadows: true,
       },
@@ -1098,10 +1099,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 6.0,
       },
       geometry: {
-        scale: 2.2,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1150,10 +1151,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 2.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1201,10 +1202,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 0.5,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: false,
@@ -1249,10 +1250,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 2.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1277,7 +1278,7 @@ export const defaultPresets: MonadPreset[] = [
         rimLightIntensity: 1.5,
       },
       stage: {
-        showGround: true,
+        showGround: false,
         groundColor: '#000000',
         showShadows: true,
       },
@@ -1304,10 +1305,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 3.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1353,10 +1354,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 2.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1405,10 +1406,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 1.5,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1455,10 +1456,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 5.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1513,10 +1514,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 2.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1564,10 +1565,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 1.5,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1611,10 +1612,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 1.0,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1660,10 +1661,10 @@ export const defaultPresets: MonadPreset[] = [
         envMapIntensity: 4.5,
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,
@@ -1718,10 +1719,10 @@ export const defaultPresets: MonadPreset[] = [
         iridescenceThicknessRange: [100, 400],
       },
       geometry: {
-        scale: 2.0,
-        radius: 1.0,
-        tube: 0.3,
-        
+        scale: 1.4,
+        radius: 1.79,
+        tube: 0.30,
+        sphereScale: 1.38,
       },
       animation: {
         autoRotate: true,

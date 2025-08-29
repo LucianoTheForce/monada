@@ -25,7 +25,7 @@ function PresetThumbnail({ preset, onClick, isSelected }: {
 
   const generateThumbnail = async () => {
     // For now, use a placeholder gradient based on the preset colors
-    const color = preset?.config?.material?.color || '#8b5cf6';
+    const color = preset?.config?.material?.color || '#888888';
     const emissive = preset?.config?.material?.emissive || '#000000';
     const gradient = `linear-gradient(135deg, ${color}, ${emissive})`;
     setThumbnail(gradient);
@@ -37,35 +37,35 @@ function PresetThumbnail({ preset, onClick, isSelected }: {
       className={`
         relative cursor-pointer rounded-lg overflow-hidden transition-all duration-300
         ${isSelected
-          ? 'ring-2 ring-purple-500 scale-105 shadow-xl'
-          : 'hover:scale-102 hover:shadow-lg'
+          ? 'ring-2 ring-white scale-105 shadow-xl'
+          : 'hover:scale-102 hover:shadow-lg border border-gray-800'
         }
       `}
     >
       {/* 2D Gradient Thumbnail (temporarily replacing 3D to avoid shader issues) */}
       <div
-        className="w-full h-32 relative bg-gray-900"
+        className="w-full h-32 relative bg-black"
         style={{
-          background: thumbnail || `linear-gradient(135deg, ${preset?.config?.material?.color || '#8b5cf6'}, ${preset?.config?.material?.emissive || '#000000'})`,
+          background: thumbnail || `linear-gradient(135deg, ${preset?.config?.material?.color || '#666666'}, ${preset?.config?.material?.emissive || '#000000'})`,
         }}
       >
         {/* Visual indicator for preset type */}
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-white/20 text-4xl font-bold">
+          <div className="text-white/30 text-4xl font-bold">
             {preset.category.charAt(0)}
           </div>
         </div>
         {isSelected && (
-          <div className="absolute top-2 right-2 bg-purple-500 text-white rounded-full p-1">
+          <div className="absolute top-2 right-2 bg-white text-black rounded-full p-1">
             <Check size={16} />
           </div>
         )}
       </div>
       
       {/* Preset Info */}
-      <div className="p-3 bg-gray-800 border-t border-gray-700">
+      <div className="p-3 bg-black border-t border-gray-800">
         <h3 className="text-sm font-semibold text-white truncate">{preset.name}</h3>
-        <p className="text-xs text-gray-400 mt-1">{preset.category}</p>
+        <p className="text-xs text-gray-500 mt-1">{preset.category}</p>
       </div>
     </div>
   );
@@ -112,14 +112,16 @@ function FPSCounter() {
 }
 
 // Main Preset Gallery Component
-export default function PresetGallery({ 
+export default function PresetGallery({
   onSelectPreset,
   currentConfig,
-  onSavePreset 
+  onSavePreset,
+  isEmbedded = false
 }: {
   onSelectPreset: (preset: MonadPreset) => void;
   currentConfig?: any;
   onSavePreset?: (name: string, category: string) => void;
+  isEmbedded?: boolean; // When true, uses absolute positioning instead of fixed
 }) {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
@@ -211,27 +213,27 @@ export default function PresetGallery({
 
   return (
     <>
-      {/* FPS Counter */}
-      <FPSCounter />
+      {/* FPS Counter - only show when not embedded */}
+      {!isEmbedded && <FPSCounter />}
 
       {/* Preset Gallery Panel */}
-      <div className="fixed left-4 top-20 bottom-4 w-80 bg-gray-900/95 backdrop-blur-lg rounded-xl border border-gray-700 shadow-2xl overflow-hidden z-40">
+      <div className={`${isEmbedded ? 'absolute inset-0' : 'fixed left-4 top-20 bottom-4'} w-80 bg-black/95 backdrop-blur-lg rounded-xl border border-gray-800 shadow-2xl overflow-hidden z-40`}>
         {/* Header */}
-        <div className="bg-gradient-to-r from-purple-600 to-purple-800 p-4">
+        <div className="bg-black p-4 border-b border-gray-800">
           <h2 className="text-xl font-bold text-white mb-2">Preset Gallery</h2>
           
           {/* Actions */}
           <div className="flex gap-2">
             <button
               onClick={() => setShowSaveDialog(true)}
-              className="flex items-center gap-1 bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg text-sm transition-colors"
+              className="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 text-white px-3 py-1.5 rounded-lg text-sm transition-colors border border-gray-600"
             >
               <Save size={14} />
               Save Current
             </button>
             <button
               onClick={loadCloudPresets}
-              className="flex items-center gap-1 bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg text-sm transition-colors"
+              className="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 text-white px-3 py-1.5 rounded-lg text-sm transition-colors border border-gray-600"
             >
               <Download size={14} />
               Refresh
@@ -240,7 +242,7 @@ export default function PresetGallery({
         </div>
 
         {/* Category Tabs */}
-        <div className="px-4 py-2 bg-gray-800 border-b border-gray-700">
+        <div className="px-4 py-2 bg-black border-b border-gray-800">
           <div className="flex gap-2 overflow-x-auto pb-2">
             {categories.map(category => (
               <button
@@ -249,8 +251,8 @@ export default function PresetGallery({
                 className={`
                   px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap
                   ${selectedCategory === category
-                    ? 'bg-purple-600 text-white'
-                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                    ? 'bg-white text-black'
+                    : 'bg-gray-900 text-gray-400 hover:bg-gray-800 hover:text-white border border-gray-700'
                   }
                 `}
               >
@@ -264,7 +266,7 @@ export default function PresetGallery({
         <div className="p-4 overflow-y-auto" style={{ maxHeight: 'calc(100% - 180px)' }}>
           {isLoading ? (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="animate-spin text-purple-500" size={32} />
+              <Loader2 className="animate-spin text-gray-400" size={32} />
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
@@ -284,7 +286,7 @@ export default function PresetGallery({
       {/* Save Dialog */}
       {showSaveDialog && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className="bg-gray-900 rounded-xl p-6 w-96 border border-gray-700">
+          <div className="bg-black rounded-xl p-6 w-96 border border-gray-700">
             <h3 className="text-xl font-bold text-white mb-4">Save Current Configuration</h3>
             
             <input
@@ -292,13 +294,13 @@ export default function PresetGallery({
               placeholder="Preset Name"
               value={newPresetName}
               onChange={(e) => setNewPresetName(e.target.value)}
-              className="w-full bg-gray-800 text-white px-3 py-2 rounded-lg mb-3 border border-gray-600 focus:border-purple-500 focus:outline-none"
+              className="w-full bg-gray-900 text-white px-3 py-2 rounded-lg mb-3 border border-gray-700 focus:border-gray-500 focus:outline-none"
             />
             
             <select
               value={newPresetCategory}
               onChange={(e) => setNewPresetCategory(e.target.value)}
-              className="w-full bg-gray-800 text-white px-3 py-2 rounded-lg mb-4 border border-gray-600 focus:border-purple-500 focus:outline-none"
+              className="w-full bg-gray-900 text-white px-3 py-2 rounded-lg mb-4 border border-gray-700 focus:border-gray-500 focus:outline-none"
             >
               <option value="Custom">Custom</option>
               <option value="Chrome">Chrome</option>
@@ -313,14 +315,14 @@ export default function PresetGallery({
               <button
                 onClick={handleSavePreset}
                 disabled={!newPresetName || isLoading}
-                className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2"
+                className="flex-1 bg-gray-800 hover:bg-gray-700 disabled:bg-gray-900 disabled:opacity-50 text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 border border-gray-600"
               >
                 {isLoading ? <Loader2 className="animate-spin" size={16} /> : <Check size={16} />}
                 Save
               </button>
               <button
                 onClick={() => setShowSaveDialog(false)}
-                className="flex-1 bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2"
+                className="flex-1 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 border border-gray-600"
               >
                 <X size={16} />
                 Cancel
